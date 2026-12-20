@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7e8ee">
+<title>Glow & Grow · 30 Day Tracker</title>
+<style>
+:root{--pink:#f5e5eb;--rose:#b66f89;--deep:#765064;--cream:#fffaf7;--sage:#dce9dd;--ink:#4d3d45;--muted:#8b7b82;--line:#eadde2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff9f6,#f8edf1 55%,#f6f0e9);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.wrap{max-width:760px;margin:auto;padding:20px 14px 48px}.hero{text-align:center;padding:22px 14px 18px}.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--rose);font-weight:700}.hero h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,44px);font-weight:500;margin:9px 0 7px;color:var(--deep)}.hero p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:#ffffffd9;border:1px solid var(--line);border-radius:22px;padding:17px;margin:13px 0;box-shadow:0 8px 24px #8c62700d}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.date{font-size:13px;color:var(--muted)}.daytitle{font:24px Georgia,serif;color:var(--deep);margin:4px 0}
+button,select{font:inherit}button{border:0;border-radius:999px;padding:10px 14px;background:var(--rose);color:white;font-weight:650;cursor:pointer}button.secondary{background:var(--pink);color:var(--deep)}button.ghost{background:transparent;color:var(--deep);border:1px solid var(--line)}button:active{transform:scale(.98)}
+.progressline{height:10px;background:#f0e7ea;border-radius:20px;overflow:hidden;margin:13px 0 7px}.progressfill{height:100%;width:0;background:linear-gradient(90deg,#c88aa1,#8eaa91);border-radius:20px;transition:width .2s}.small{font-size:12px;color:var(--muted)}
+.daynav{display:flex;align-items:center;gap:8px}.daynav button{padding:8px 12px}.daynav select{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px;color:var(--deep);max-width:150px}
+.section{margin:17px 0}.section h3{font-size:15px;color:var(--deep);margin:0 0 9px}.task{display:flex;align-items:flex-start;gap:11px;padding:10px 3px;border-bottom:1px solid #f1e9ec;font-size:14px;line-height:1.4}.task:last-child{border-bottom:0}.task input{appearance:none;flex:0 0 21px;width:21px;height:21px;border:1.6px solid #d5b7c3;border-radius:7px;margin:0;cursor:pointer;background:#fff}.task input:checked{background:var(--rose);border-color:var(--rose)}.task input:checked:after{content:"✓";display:block;color:white;text-align:center;font-weight:800;line-height:19px}.task.done span{text-decoration:line-through;color:#a99ba1}
+.calendar{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}.calday{padding:8px 2px;border-radius:10px;background:#fbf3f6;color:var(--deep);font-size:12px;border:1px solid transparent}.calday.active{border-color:var(--rose);background:var(--pink);font-weight:800}.calday.complete{background:var(--sage);color:#49664e}.calday small{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+textarea{width:100%;min-height:75px;border:1px solid var(--line);border-radius:13px;padding:11px;background:#fffdfa;resize:vertical;color:var(--ink);font:14px inherit}.reflection label{display:block;font-size:13px;font-weight:650;color:var(--deep);margin:12px 0 6px}
+.footer{text-align:center;font:italic 15px Georgia,serif;color:var(--deep);padding:18px 8px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+@media(max-width:430px){.wrap{padding:12px 10px 34px}.panel{padding:14px;border-radius:18px}.calendar{gap:4px}.calday{font-size:11px;padding:7px 1px}.daynav{width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="eyebrow">a gentle little reset · 30 days</div>
+ <h1>Glow & Grow ♡</h1>
+ <p>Build your career. Care for yourself. Enjoy your life.</p>
+</header>
+<section class="panel">
+ <div class="toprow">
+  <div><div class="date" id="todayDate"></div><div class="daytitle" id="dayTitle">Day 1</div></div>
+  <div class="daynav">
+   <button class="secondary" id="prev">←</button>
+   <select id="daySelect" aria-label="Choose day"></select>
+   <button class="secondary" id="next">→</button>
+  </div>
+ </div>
+ <div class="progressline"><div class="progressfill" id="progressFill"></div></div>
+ <div class="toprow"><strong id="progressText">0% complete</strong><span class="small" id="countText">0 of 0 tasks</span></div>
+ <div class="calendar" id="calendar"></div>
+</section>
+<div class="panel" id="checklist"></div>
+<section class="panel reflection">
+ <h3 style="margin:0;color:var(--deep)">A kind check-in ♡</h3>
+ <label for="win">One small win today</label><textarea id="win" placeholder="Even a tiny step counts..."></textarea>
+ <label for="feeling">How am I feeling?</label><textarea id="feeling" placeholder="No judgement. Just notice..."></textarea>
+ <label for="tomorrow">One gentle priority for tomorrow</label><textarea id="tomorrow" placeholder="Keep it simple..."></textarea>
+ <div class="small" style="margin-top:8px" id="savedMsg">Your changes save on this device automatically.</div>
+</section>
+<div class="actions">
+ <button class="secondary" id="clearDay">Clear this day</button>
+ <button class="ghost" id="export">Export my progress</button>
+</div>
+<div class="footer">I am growing at my own pace. Progress, not perfection. 🌷</div>
+</div>
+<script>
+const sections=[
+ {name:"🌅 Morning · Start peacefully",tasks:["Make my bed and drink water","5–10 minutes of quiet time, prayer or gratitude","Gentle yoga, stretching or a walk","Skincare and get ready","Eat a nourishing breakfast","Avoid scrolling first thing"]},
+ {name:"💻 Career · Build my skills",tasks:["Java fundamentals · 30 min","Coding / problem-solving · 30 min","OOP, collections or revision · 30 min","SQL or Python practice · 30 min","Backend / REST API learning","Work on my portfolio project","Explain one technical concept aloud"]},
+ {name:"🚀 Job search · Move towards my first offer",tasks:["Apply to suitable jobs (aim for 3–10)","Check email and LinkedIn","Update application tracker or follow up"]},
+ {name:"🎀 Self-care · Look after me",tasks:["Eat proper meals and drink water","Move my body or get fresh air · 15–20 min","Personal care / skincare as needed","Do something fun: crochet, music or a hobby","Spend quality time with family or friends","Foodie Bowl work, if scheduled"]},
+ {name:"🌙 Evening · Calm mind",tasks:["Light revision · 15 min","Prepare tomorrow's top priorities","Night routine and brush my teeth","Write 3 things I am grateful for","Wind down without stressful scrolling","Give myself enough time to sleep"]}
+];
+const total=sections.reduce((n,s)=>n+s.tasks.length,0);
+const KEY="glowGrow30_v1";
+let data={};try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+let day=1;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));$("savedMsg").textContent="Saved on this device ✓";}
+function dayData(){if(!data[day])data[day]={checks:{},notes:{}};return data[day]}
+function render(){
+ $("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ $("dayTitle").textContent="Day "+day+" of 30";
+ $("daySelect").value=day;
+ const d=dayData();let done=Object.values(d.checks).filter(Boolean).length;
+ $("progressFill").style.width=(done/total*100)+"%";$("progressText").textContent=Math.round(done/total*100)+"% complete";$("countText").textContent=done+" of "+total+" tasks";
+ let out="";
+ sections.forEach((s,si)=>{out+=`<div class="section"><h3>${s.name}</h3>`;s.tasks.forEach((t,ti)=>{let id=si+"-"+ti,checked=!!d.checks[id];out+=`<label class="task ${checked?"done":""}"><input type="checkbox" data-id="${id}" ${checked?"checked":""}><span>${t}</span></label>`});out+="</div>"});
+ $("checklist").innerHTML=out;
+ $("checklist").querySelectorAll("input").forEach(el=>el.addEventListener("change",e=>{d.checks[e.target.dataset.id]=e.target.checked;save();render()}));
+ ["win","feeling","tomorrow"].forEach(k=>$(k).value=d.notes[k]||"");
+ renderCalendar();
+}
+function renderCalendar(){
+ $("calendar").innerHTML=Array.from({length:30},(_,i)=>{let n=i+1,checks=data[n]?.checks||{},done=Object.values(checks).filter(Boolean).length,complete=done===total;return `<button class="calday ${n===day?"active":""} ${complete?"complete":""}" data-day="${n}">${n}<small>${complete?"✓":Math.round(done/total*100)+"%"}</small></button>`}).join("");
+ $("calendar").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{saveNotes();day=+b.dataset.day;render()}));
+}
+function saveNotes(){let d=dayData();["win","feeling","tomorrow"].forEach(k=>d.notes[k]=$(k).value);save()}
+for(let i=1;i<=30;i++){let o=document.createElement("option");o.value=i;o.textContent="Day "+i;$("daySelect").append(o)}
+$("daySelect").addEventListener("change",()=>{saveNotes();day=+$("daySelect").value;render()});
+$("prev").onclick=()=>{saveNotes();day=Math.max(1,day-1);render()};
+$("next").onclick=()=>{saveNotes();day=Math.min(30,day+1);render()};
+["win","feeling","tomorrow"].forEach(k=>$(k).addEventListener("input",saveNotes));
+$("clearDay").onclick=()=>{if(confirm("Clear all ticks and notes for Day "+day+"?")){delete data[day];save();render()}};
+$("export").onclick=()=>{saveNotes();let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="glow-and-grow-progress.json";a.click();URL.revokeObjectURL(url)};
+render();
+</script>
+</body>
+</html>
